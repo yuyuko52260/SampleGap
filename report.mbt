@@ -1,7 +1,7 @@
 ///|
 /// Export one row per event. Value is missing count or observed interval.
 pub fn report_csv(events : Array[Event]) -> String {
-  let b = StringBuilder::new()
+  let b = StringBuilder()
   b.write_string("index,event,value\n")
   for e in events {
     b.write_string(
