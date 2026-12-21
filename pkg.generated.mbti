@@ -10,6 +10,8 @@ pub fn audit(Array[Int64], Int64, Int64) -> Array[Event]?
 
 pub fn read_ticks(String, Int32) -> Array[Int64]?
 
+pub fn report_csv(Array[Event]) -> String
+
 pub fn summarize(Array[Event]) -> Summary?
 
 // Errors
