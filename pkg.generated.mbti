@@ -8,6 +8,8 @@ import {
 // Values
 pub fn audit(Array[Int64], Int64, Int64) -> Array[Event]?
 
+pub fn read_ticks(String, Int32) -> Array[Int64]?
+
 pub fn summarize(Array[Event]) -> Summary?
 
 // Errors
