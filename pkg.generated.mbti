@@ -1,11 +1,32 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "yuyuko52260/samplegap"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn audit(Array[Int64], Int64, Int64) -> Array[Event]?
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Event {
+  Duplicate(Int32)
+  Backward(Int32)
+  Gap(Int32, Int64)
+  OffGrid(Int32, Int64)
+}
+
+pub struct Stream {
+  period : Int64
+  tolerance : Int64
+  mut last : Int64?
+  mut count : Int32
+}
+pub fn Stream::feed(Self, Array[Int64]) -> Array[Event]?
+pub fn Stream::new(Int64, Int64) -> Self?
 
 // Type aliases
 
