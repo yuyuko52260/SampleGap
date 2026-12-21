@@ -27,25 +27,36 @@ pub fn audit(
       continue
     }
     let d = x - xs[i - 1]
-    if d == 0L {
-      events.push(Duplicate(i))
-    } else if d < 0L {
-      events.push(Backward(i))
-    } else {
-      let q = d / period
-      let r = d % period
-      if q > 0L && r <= tolerance {
-        if q > 1L {
-          events.push(Gap(i, q - 1L))
-        }
-      } else if period - r <= tolerance {
-        if q > 0L {
-          events.push(Gap(i, q))
-        }
-      } else {
-        events.push(OffGrid(i, d))
-      }
-    }
+    classify(events, i, d, period, tolerance)
   }
   Some(events)
+}
+
+///|
+fn classify(
+  events : Array[Event],
+  i : Int32,
+  d : Int64,
+  period : Int64,
+  tolerance : Int64,
+) -> Unit {
+  if d == 0L {
+    events.push(Duplicate(i))
+  } else if d < 0L {
+    events.push(Backward(i))
+  } else {
+    let q = d / period
+    let r = d % period
+    if q > 0L && r <= tolerance {
+      if q > 1L {
+        events.push(Gap(i, q - 1L))
+      }
+    } else if period - r <= tolerance {
+      if q > 0L {
+        events.push(Gap(i, q))
+      }
+    } else {
+      events.push(OffGrid(i, d))
+    }
+  }
 }
