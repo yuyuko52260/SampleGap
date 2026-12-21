@@ -8,6 +8,8 @@ import {
 // Values
 pub fn audit(Array[Int64], Int64, Int64) -> Array[Event]?
 
+pub fn summarize(Array[Event]) -> Summary?
+
 // Errors
 
 // Types and methods
@@ -27,6 +29,15 @@ pub struct Stream {
 }
 pub fn Stream::feed(Self, Array[Int64]) -> Array[Event]?
 pub fn Stream::new(Int64, Int64) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Summary {
+  duplicates : Int32
+  backwards : Int32
+  irregular : Int32
+  gaps : Int32
+  missing : Int64
+}
 
 // Type aliases
 
