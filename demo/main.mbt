@@ -12,4 +12,14 @@ fn main {
       }
     None => println("invalid configuration or timestamp")
   }
+  let stream = @sg.Stream::new(4L, 0L).unwrap()
+  let first = @sg.read_ticks("ms\n0\n4", 0).unwrap()
+  let second = @sg.read_ticks("ms\n12\n12\n2\n8", 0).unwrap()
+  let events = stream.feed(first).unwrap()
+  for e in stream.feed(second).unwrap() {
+    events.push(e)
+  }
+  println(@sg.report_csv(events))
+  let summary = @sg.summarize(events).unwrap()
+  println("gaps=\{summary.gaps}, missing=\{summary.missing}")
 }
