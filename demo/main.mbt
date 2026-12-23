@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 fn main {
   match @sg.audit([0L, 4L, 12L, 12L, 2L, 8L], 4L, 0L) {

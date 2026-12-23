@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 test "every partition of a mixed trace including empty feeds" {
   let xs = [0L, 4L, 12L, 12L, 2L, 8L, 11L]

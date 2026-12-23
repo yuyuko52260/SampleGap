@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 #derive(Eq, Debug)
 pub(all) enum Event {

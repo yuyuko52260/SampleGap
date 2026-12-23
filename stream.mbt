@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// Each call returns only new events. Invalid chunks leave state intact.
 pub struct Stream {

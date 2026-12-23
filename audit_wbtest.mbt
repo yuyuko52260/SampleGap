@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 test "250 Hz: mixed anomalies" {
   assert_true(

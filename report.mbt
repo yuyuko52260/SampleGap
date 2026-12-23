@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// Export one row per event. Value is missing count or observed interval.
 pub fn report_csv(events : Array[Event]) -> String {

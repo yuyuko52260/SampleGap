@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 ///|
 /// Simple unquoted CSV with a required header and zero-based column.
 pub fn read_ticks(csv : String, column : Int32) -> Array[Int64]? {
