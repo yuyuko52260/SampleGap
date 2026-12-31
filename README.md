@@ -6,9 +6,12 @@
 
 ## 在安装 MoonBit 后复现
 
-从本目录执行以下命令。已在 Windows 上使用 moon 0.1.20261207 验证。
+从 [MoonBit 官网](https://www.moonbitlang.com/download/) 安装工具链。以下步骤在 Windows 上用 moonc 1.0.0-rc3 验证。项目只依赖标准库。
 
 ~~~sh
+git clone https://github.com/yuyuko52260/SampleGap.git
+cd SampleGap
+moon version --all
 moon check --target wasm-gc
 moon build --target wasm-gc
 moon test --target wasm-gc
@@ -43,4 +46,4 @@ audit(xs, period, tolerance) 的周期必须大于零，容差非负且小于半
 
 ## 验证与开发记录
 
-`moon test --target wasm-gc` 覆盖整数边界、容差、CSV 错误处理、失败回滚及一条七点序列的全部 64 种分块方式。测试数据均为合成数据。初始批处理与五组测试来自申报前本地原型。使用 AI 辅助开发、测试及撰写文档。
+`moon test --target wasm-gc` 覆盖整数边界、容差、CSV 错误处理、失败回滚及一条七点序列的全部 64 种分块方式。另覆盖 100、250、500、1000 Hz 采样及百万点长序列。长序列分成 100 块，在索引 500000 的块边界模拟漏采一点，分别校验整批和分块输出。测试数据均为合成数据。初始批处理与五组测试来自申报前本地原型。使用 AI 辅助开发、测试及撰写文档。
