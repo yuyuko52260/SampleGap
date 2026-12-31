@@ -4,18 +4,29 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install MoonBit
-        run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh -o "$RUNNER_TEMP/moon-install.sh"
-          bash "$RUNNER_TEMP/moon-install.sh"
-          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
       - run: moon version --all
       - run: moon check --target wasm-gc
       - run: moon build --target wasm-gc
       - run: moon test --target wasm-gc
       - run: moon run demo --target wasm-gc
+      - run: moon test --target js --release
+      - run: node scripts/check.cjs
+      - run: node scripts/build.cjs
+      - run: node scripts/check.cjs
+      - name: Verify offline dashboard in Chrome
+        if: runner.os == 'Linux'
+        run: |
+          google-chrome --headless --disable-gpu --dump-dom "file://$PWD/web/index.html" > "$RUNNER_TEMP/dashboard.html"
+          grep -F '<strong id="events">4</strong>' "$RUNNER_TEMP/dashboard.html"
+          grep -F '<strong id="missing">1</strong>' "$RUNNER_TEMP/dashboard.html"
+          grep -F '<td>6</td>' "$RUNNER_TEMP/dashboard.html"
