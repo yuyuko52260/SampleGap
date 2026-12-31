@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SampleGap · 采样质检</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vw;max-width:1160px;background:#f1f5f6;color:#173244;font:16px/1.55 system-ui,sans-serif}
+header,main,section,footer{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #c8d6db;padding-bottom:14px}b{color:#00776b}h1{font-size:30px;letter-spacing:-1px;margin:0}h2{font-size:17px;margin:0 0 15px}
+main{align-items:stretch;margin:24px 0}article,aside{background:white;border:1px solid #dae4e7;padding:24px;border-radius:16px;min-width:0}
+aside{flex:1 1 285px}article{flex:2 1 440px}label{flex:1;font-size:14px}input,textarea,button{font:inherit;padding:9px;border-radius:7px;border:1px solid #bdced5;width:100%;min-width:0}
+textarea{font:15px/1.5 monospace;margin:12px 0;resize:vertical;background:#f7fafb}button{background:#05766e;color:white;border:0;cursor:pointer;margin-top:14px}button:disabled{opacity:.45}
+small,footer,p{color:#536976;font-size:14px}strong{display:block;font:600 27px monospace;color:#143449;overflow-wrap:anywhere}
+canvas{width:100%;height:108px;background:#f1f6f7;margin-top:19px;border-radius:8px}table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}td,th{border-bottom:1px solid #e2eaed;padding:9px 3px}td:last-child,th:last-child{text-align:right;overflow-wrap:anywhere}#msg{color:#a23c20}section div{max-width:100%}
+</style>
+<header><h1>SampleGap <b>采样质检</b></h1><small>MoonBit · 离线运行 · 数据仅在本机处理</small></header>
+<main><aside><h2>01　导入采样记录</h2>
+<input id="file" aria-label="导入 CSV" type="file" accept=".csv,.txt">
+<textarea id="source" aria-label="CSV 内容" rows="8">ms
+0
+4
+12
+12
+2
+8</textarea>
+<section><label>列号（从 0）<input id="col" value="0"></label><label>周期<input id="period" value="4"></label><label>容差<input id="tol" value="0"></label></section>
+<p>首行为表头，使用无引号 CSV。时间戳、周期与容差须用同一整数单位。</p>
+<button id="go">运行审计</button><div id="msg" role="status"></div></aside>
+<article><h2>02　审计结果</h2>
+<section><div>采样点<strong id="count">—</strong></div><div>异常间隔<strong id="events">—</strong></div><div>估计缺失点<strong id="missing">—</strong></div></section>
+<canvas width="1200" height="216" id="plot" aria-label="相邻间隔分布"></canvas>
+<p>按采集顺序排列，柱高为间隔绝对值（上限 3 倍周期）。绿为正常，橙为异常，虚线为标称周期。</p>
+<table><thead><tr><th>索引</th><th>异常类型</th><th>实际间隔</th><th>估计缺失</th></tr></thead><tbody id="rows"></tbody></table>
+<small id="hint"></small><button id="save" disabled>下载完整 CSV 报告</button></article></main>
+<footer>索引从 0 开始，不含表头。时间戳只能提示异常，无法证明硬件丢包。</footer>
+<script src="core.js"></script><script src="run.js"></script>
+<script>
+const el=id=>document.getElementById(id),ctx=el('plot').getContext('2d')
+let report
+function reset(){
+  report=null;el('save').disabled=true;el('rows').replaceChildren()
+  for(const id of ['count','events','missing'])el(id).textContent='—'
+  el('msg').textContent=el('hint').textContent=''
+  ctx.clearRect(0,0,1200,216)
+}
+function run(){
+  reset()
+  try{
+    const text=el('source').value,col=el('col').value,p=el('period').value
+    if(text.length>4000000)throw Error('网页限 400 万字符，大文件请使用命令行')
+    const r=auditCSV(text,col,p,el('tol').value)
+    const xs=text.trimEnd().split('\n').slice(1).map(line=>BigInt(line.split(',')[Number(col)]))
+    const rows=r.csv.trim().split('\n').slice(1).map(line=>line.split(','))
+    const bad=new Set(rows.map(row=>Number(row[0])))
+    const names={duplicate:'时间戳重复',backward:'时间回退',gap:'疑似漏采',off_grid:'间隔偏离周期'}
+    el('count').textContent=r.count;el('missing').textContent=r.missing;el('events').textContent=rows.length
+    const w=1200/(xs.length-1)
+    for(const highlight of [false,true]){
+      ctx.fillStyle=highlight?'#d65a24':'#14887d'
+      for(let i=1;i<xs.length;i++){
+        if(bad.has(i)!==highlight)continue
+        const h=Math.max(7,Math.min(195,65*Math.abs(Number(xs[i]-xs[i-1]))/Number(p)))
+        ctx.fillRect((i-1)*w,205-h,Math.max(2,w*.9),h)
+      }
+    }
+    ctx.beginPath();ctx.setLineDash([8,6]);ctx.moveTo(0,140);ctx.lineTo(1200,140);ctx.stroke()
+    for(const [i,type,value] of rows.slice(0,50)){
+      const tr=el('rows').insertRow()
+      for(const cell of [i,names[type],xs[i]-xs[i-1],type==='gap'?value:'—'])tr.insertCell().textContent=String(cell)
+    }
+    el('hint').textContent=rows.length>50?'仅展示前 50 条':rows.length?'已展示全部异常':'未发现异常'
+    report=r.csv;el('save').disabled=false
+  }catch(e){reset();el('msg').textContent=e.message}
+}
+for(const id of ['source','period','tol','col'])el(id).oninput=reset
+el('file').onchange=async e=>{
+  reset()
+  const file=e.target.files[0]
+  if(!file)return
+  if(file.size>4000000){el('msg').textContent='文件超过 4 MB，请使用命令行';return}
+  el('source').value=await file.text();run()
+}
+el('go').onclick=run
+el('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([report],{type:'text/csv'}))
+  a.download='samplegap.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+run()
+</script></html>

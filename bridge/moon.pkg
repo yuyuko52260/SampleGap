@@ -1,0 +1,7 @@
+import {
+  "yuyuko52260/samplegap" @sg,
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "+js"
